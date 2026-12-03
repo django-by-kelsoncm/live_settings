@@ -1,0 +1,24 @@
+site_name: django-live-settings
+site_description: Configurações Django alteráveis online
+site_author: kelsoncm
+repo_url: https://github.com/django-by-kelsoncm/live_settings
+repo_name: django-by-kelsoncm/live_settings
+site_url: https://django-by-kelsoncm.github.io/live_settings/
+
+theme:
+  name: readthedocs
+  highlightjs: true
+
+nav:
+  - Início: index.md
+  - Configuração: configuration.md
+  - Uso: usage.md
+  - Interfaces: interfaces.md
+  - Changelog: changelog.md
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - admonition
+  - toc:
+      permalink: true

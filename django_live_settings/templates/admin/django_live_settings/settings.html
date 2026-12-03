@@ -1,0 +1,54 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p><a href="{{ history_url }}">Histórico de alterações</a></p>
+  {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+  <form method="post" id="live-settings-form">{% csrf_token %}
+    {% for group, entries in groups.items %}
+    <fieldset class="module aligned">
+      {% if group %}<h2>{{ group }}</h2>{% endif %}
+      {% for entry in entries %}
+      <div class="form-row">
+        <h3 style="margin:0 0 4px">{{ entry.item.key }}
+          <small style="font-weight:normal">— origem: {{ entry.item.source }}</small></h3>
+        {% if entry.item.definition.description %}<div class="help">{{ entry.item.definition.description }}</div>{% endif %}
+        {% for field in entry.fields %}
+        <div class="fieldBox" style="margin:4px 0">
+          {{ field.errors }}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if can_change %}{{ field }}{% else %}<span>{{ field.value }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="help">Padrão: <code>{{ entry.item.default }}</code>
+          {% if entry.item.definition.env %} · env <code>{{ entry.item.definition.env }}</code>{% endif %}
+          {% if can_change and entry.item.source == "db" %}
+          · <button type="submit" form="reset-{{ entry.item.key }}" class="button">Restaurar padrão</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    {% if can_change %}
+    <div class="submit-row">
+      <label for="id__reason">Motivo:</label>
+      <input type="text" name="_reason" id="id__reason" maxlength="500" size="60">
+      <input type="submit" value="{% translate 'Save' %}" class="default">
+    </div>
+    {% endif %}
+  </form>
+  {% if can_change %}{% for group, entries in groups.items %}{% for entry in entries %}{% if entry.item.source == "db" %}
+  <form method="post" id="reset-{{ entry.item.key }}" action="{% url 'admin:django_live_settings_setting_reset' entry.item.key %}">{% csrf_token %}</form>
+  {% endif %}{% endfor %}{% endfor %}{% endif %}
+</div>
+{% endblock %}

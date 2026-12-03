@@ -1,0 +1,40 @@
+# Configuração
+
+## `LIVE_SETTINGS`
+
+Dict `chave -> opções`. Chaves não declaradas são rejeitadas em leitura e escrita.
+
+| Opção | Obrigatória | Descrição |
+|---|---|---|
+| `default` | sim | Valor padrão (qualquer JSON). Devolvido como cópia. |
+| `type` | não | `bool`, `int`, `float`, `str`, `list` ou `dict`; vira `{"type": ...}` no schema. |
+| `schema` | não | JSON Schema. Sem `type` nem `schema`, o tipo é inferido do `default`. |
+| `validators` | não | Lista de chamáveis (ou caminhos pontuados) que levantam `ValidationError`. |
+| `env` | não | Nome da variável de ambiente, ou `True` para usar a própria chave. Lida como JSON; se não for JSON, vira texto. Valor inválido é ignorado. |
+| `description` | não | Texto de ajuda. |
+| `group` | não | Agrupamento no admin. |
+
+O `manage.py check` valida a declaração (`django_live_settings.E001`) e se cada `default` passa na própria validação (`E002`).
+
+## JSON Schema
+
+Com o extra `[jsonschema]`, usa `jsonschema` (Draft 2020-12). Sem ele, o subconjunto embutido cobre:
+`type` (inclusive lista de tipos), `enum`, `const`, `properties`, `required`, `additionalProperties`,
+`items`, `minItems`, `maxItems`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`,
+`minLength`, `maxLength`, `pattern`.
+
+## `LIVE_SETTINGS_CACHE`
+
+```python
+LIVE_SETTINGS_CACHE = {"alias": "default", "timeout": 300, "prefix": "live_settings"}
+```
+
+1. Uma única entrada de cache guarda todos os valores do banco: no máximo uma consulta por `timeout`.
+2. `timeout = 0` desliga o cache.
+3. `config.set()`/`config.reset()` invalidam a entrada (também após o commit).
+4. Em vários processos, use um cache compartilhado (Redis, Memcached, banco). Com `LocMemCache`, cada processo só vê a alteração quando o TTL vence.
+
+## `LIVE_SETTINGS_PERMISSION`
+
+Função `(request, action) -> bool` (ou caminho pontuado) usada pelas views REST. `action` é `view` ou `change`.
+Padrão: usuário staff com `django_live_settings.view_setting` / `change_setting`.
