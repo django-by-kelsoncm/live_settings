@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-live-settings"
+version = "0.1.0"
+description = "Django settings editable at runtime: JSON Schema validation, change history, cache, optional admin and REST API"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "kelsoncm" }]
+requires-python = ">=3.10"
+dependencies = ["Django>=5.2,<7"]
+keywords = ["django", "settings", "configuration", "runtime", "json-schema", "constance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/django-by-kelsoncm/live_settings"
+Documentation = "https://django-by-kelsoncm.github.io/live_settings/"
+Issues = "https://github.com/django-by-kelsoncm/live_settings/issues"
+
+[project.optional-dependencies]
+jsonschema = ["jsonschema>=4.18"]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "pytest-cov>=5.0",
+    "black>=24.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "django-stubs>=5.1",
+    "pre-commit>=3.7",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*/migrations/*", "*.md", "site", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.black]
+line-length = 120
+extend-exclude = "migrations/"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+plugins = ["mypy_django_plugin.main"]
+exclude = ["^sandbox/", "^tests/", "migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["jsonschema"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+[tool.coverage.run]
+omit = ["*/migrations/*"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["django_live_settings*"]
+
+[tool.setuptools.package-data]
+django_live_settings = ["py.typed", "templates/**/*"]
