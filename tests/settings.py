@@ -7,13 +7,13 @@ INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django_live_settings",
+    "django_runtime_settings",
 ]
 if os.environ.get("DATABASE_URL_POSTGRES"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("PGDATABASE", "live_settings"),
+            "NAME": os.environ.get("PGDATABASE", "runtime_settings"),
             "USER": os.environ.get("PGUSER", "postgres"),
             "PASSWORD": os.environ.get("PGPASSWORD", "postgres"),
             "HOST": os.environ.get("PGHOST", "localhost"),
@@ -47,7 +47,7 @@ TEMPLATES = [
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 USE_TZ = True
 
-LIVE_SETTINGS = {
+RUNTIME_SETTINGS = {
     "PESOS": {
         "default": {"cursos": 1.0, "cnes": 1.0, "cidade": 0.25},
         "schema": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},

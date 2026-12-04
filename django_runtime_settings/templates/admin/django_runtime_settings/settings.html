@@ -13,7 +13,7 @@
 <div id="content-main">
   <p><a href="{{ history_url }}">Histórico de alterações</a></p>
   {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
-  <form method="post" id="live-settings-form">{% csrf_token %}
+  <form method="post" id="runtime-settings-form">{% csrf_token %}
     {% for group, entries in groups.items %}
     <fieldset class="module aligned">
       {% if group %}<h2>{{ group }}</h2>{% endif %}
@@ -48,7 +48,7 @@
     {% endif %}
   </form>
   {% if can_change %}{% for group, entries in groups.items %}{% for entry in entries %}{% if entry.item.source == "db" %}
-  <form method="post" id="reset-{{ entry.item.key }}" action="{% url 'admin:django_live_settings_setting_reset' entry.item.key %}">{% csrf_token %}</form>
+  <form method="post" id="reset-{{ entry.item.key }}" action="{% url 'admin:django_runtime_settings_setting_reset' entry.item.key %}">{% csrf_token %}</form>
   {% endif %}{% endfor %}{% endfor %}{% endif %}
 </div>
 {% endblock %}

@@ -7,13 +7,13 @@ from typing import TYPE_CHECKING, Any
 __version__ = "0.1.0"
 
 if TYPE_CHECKING:
-    from .core import LiveConfig
+    from .core import RuntimeConfig
 
-    config: LiveConfig
+    config: RuntimeConfig
 
 
 def __getattr__(name: str) -> Any:
-    # Import tardio: permite ``from django_live_settings import config`` em settings/urls sem carregar models cedo.
+    # Import tardio: permite ``from django_runtime_settings import config`` em settings/urls sem carregar models cedo.
     if name == "config":
         from .core import config
 

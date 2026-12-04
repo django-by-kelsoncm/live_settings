@@ -1,6 +1,6 @@
 # Configuração
 
-## `LIVE_SETTINGS`
+## `RUNTIME_SETTINGS`
 
 Dict `chave -> opções`. Chaves não declaradas são rejeitadas em leitura e escrita.
 
@@ -14,7 +14,7 @@ Dict `chave -> opções`. Chaves não declaradas são rejeitadas em leitura e es
 | `description` | não | Texto de ajuda. |
 | `group` | não | Agrupamento no admin. |
 
-O `manage.py check` valida a declaração (`django_live_settings.E001`) e se cada `default` passa na própria validação (`E002`).
+O `manage.py check` valida a declaração (`django_runtime_settings.E001`) e se cada `default` passa na própria validação (`E002`).
 
 ## JSON Schema
 
@@ -23,10 +23,10 @@ Com o extra `[jsonschema]`, usa `jsonschema` (Draft 2020-12). Sem ele, o subconj
 `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`,
 `minLength`, `maxLength`, `pattern`.
 
-## `LIVE_SETTINGS_CACHE`
+## `RUNTIME_SETTINGS_CACHE`
 
 ```python
-LIVE_SETTINGS_CACHE = {"alias": "default", "timeout": 300, "prefix": "live_settings"}
+RUNTIME_SETTINGS_CACHE = {"alias": "default", "timeout": 300, "prefix": "runtime_settings"}
 ```
 
 1. Uma única entrada de cache guarda todos os valores do banco: no máximo uma consulta por `timeout`.
@@ -34,7 +34,7 @@ LIVE_SETTINGS_CACHE = {"alias": "default", "timeout": 300, "prefix": "live_setti
 3. `config.set()`/`config.reset()` invalidam a entrada (também após o commit).
 4. Em vários processos, use um cache compartilhado (Redis, Memcached, banco). Com `LocMemCache`, cada processo só vê a alteração quando o TTL vence.
 
-## `LIVE_SETTINGS_PERMISSION`
+## `RUNTIME_SETTINGS_PERMISSION`
 
 Função `(request, action) -> bool` (ou caminho pontuado) usada pelas views REST. `action` é `view` ou `change`.
-Padrão: usuário staff com `django_live_settings.view_setting` / `change_setting`.
+Padrão: usuário staff com `django_runtime_settings.view_setting` / `change_setting`.

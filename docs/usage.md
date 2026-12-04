@@ -1,7 +1,7 @@
 # Uso
 
 ```python
-from django_live_settings import config
+from django_runtime_settings import config
 
 config.IA_LIMIAR                 # atributo
 config.get("IA_LIMIAR")          # equivalente
@@ -19,7 +19,7 @@ Chave não declarada: `KeyError` em `get`/`set`/`reset`; `AttributeError` no ace
 ## Sinal
 
 ```python
-from django_live_settings.signals import setting_changed
+from django_runtime_settings.signals import setting_changed
 
 def on_change(sender, key, old_value, new_value, user, **kwargs): ...
 setting_changed.connect(on_change)

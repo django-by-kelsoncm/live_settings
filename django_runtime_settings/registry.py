@@ -1,4 +1,4 @@
-"""Leitura da declaração ``LIVE_SETTINGS`` do ``settings.py``."""
+"""Leitura da declaração ``RUNTIME_SETTINGS`` do ``settings.py``."""
 
 from __future__ import annotations
 
@@ -67,15 +67,15 @@ class SettingDef:
 
 def _build(key: str, spec: Any) -> SettingDef:
     if not isinstance(spec, dict) or "default" not in spec:
-        raise ImproperlyConfigured(f"LIVE_SETTINGS[{key!r}] precisa ser um dict com a chave 'default'.")
+        raise ImproperlyConfigured(f"RUNTIME_SETTINGS[{key!r}] precisa ser um dict com a chave 'default'.")
     unknown = set(spec) - {"default", "description", "group", "schema", "type", "validators", "env"}
     if unknown:
-        raise ImproperlyConfigured(f"LIVE_SETTINGS[{key!r}]: opções desconhecidas {sorted(unknown)}.")
+        raise ImproperlyConfigured(f"RUNTIME_SETTINGS[{key!r}]: opções desconhecidas {sorted(unknown)}.")
     schema = spec.get("schema")
     py_type = spec.get("type")
     if py_type is not None:
         if py_type not in _PY_TYPES:
-            raise ImproperlyConfigured(f"LIVE_SETTINGS[{key!r}]: 'type' deve ser um de {list(_PY_TYPES)}.")
+            raise ImproperlyConfigured(f"RUNTIME_SETTINGS[{key!r}]: 'type' deve ser um de {list(_PY_TYPES)}.")
         if schema is None:
             schema = {"type": _PY_TYPES[py_type]}
         elif "type" not in schema:
@@ -104,21 +104,21 @@ def _build(key: str, spec: Any) -> SettingDef:
 
 
 def get_definitions() -> dict[str, SettingDef]:
-    """Lê ``settings.LIVE_SETTINGS`` (relido a cada chamada, para respeitar ``override_settings``)."""
-    raw = getattr(settings, "LIVE_SETTINGS", {})
+    """Lê ``settings.RUNTIME_SETTINGS`` (relido a cada chamada, para respeitar ``override_settings``)."""
+    raw = getattr(settings, "RUNTIME_SETTINGS", {})
     if not isinstance(raw, dict):
-        raise ImproperlyConfigured("LIVE_SETTINGS deve ser um dict.")
+        raise ImproperlyConfigured("RUNTIME_SETTINGS deve ser um dict.")
     return {key: _build(key, spec) for key, spec in raw.items()}
 
 
 def get_definition(key: str) -> SettingDef:
     defs = get_definitions()
     if key not in defs:
-        raise KeyError(f"Configuração não declarada em LIVE_SETTINGS: {key!r}")
+        raise KeyError(f"Configuração não declarada em RUNTIME_SETTINGS: {key!r}")
     return defs[key]
 
 
 def cache_options() -> dict[str, Any]:
-    opts: dict[str, Any] = {"alias": "default", "timeout": 300, "prefix": "live_settings"}
-    opts.update(getattr(settings, "LIVE_SETTINGS_CACHE", {}))
+    opts: dict[str, Any] = {"alias": "default", "timeout": 300, "prefix": "runtime_settings"}
+    opts.update(getattr(settings, "RUNTIME_SETTINGS_CACHE", {}))
     return opts

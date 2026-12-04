@@ -1,9 +1,9 @@
-site_name: django-live-settings
+site_name: django-runtime-settings
 site_description: Configurações Django alteráveis online
 site_author: kelsoncm
-repo_url: https://github.com/django-by-kelsoncm/live_settings
-repo_name: django-by-kelsoncm/live_settings
-site_url: https://django-by-kelsoncm.github.io/live_settings/
+repo_url: https://github.com/django-by-kelsoncm/runtime_settings
+repo_name: django-by-kelsoncm/runtime_settings
+site_url: https://django-by-kelsoncm.github.io/runtime_settings/
 
 theme:
   name: readthedocs

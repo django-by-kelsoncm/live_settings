@@ -61,7 +61,7 @@ def object_subkeys(item: ResolvedSetting) -> dict[str, dict[str, Any]] | None:
     return result or None
 
 
-class LiveSettingsForm(forms.Form):
+class RuntimeSettingsForm(forms.Form):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.items: list[ResolvedSetting] = config.all()
