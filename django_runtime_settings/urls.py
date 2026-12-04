@@ -2,7 +2,7 @@ from django.urls import path
 
 from . import views
 
-app_name = "django_live_settings"
+app_name = "django_runtime_settings"
 
 urlpatterns = [
     path("", views.SettingListView.as_view(), name="list"),

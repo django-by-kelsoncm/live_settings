@@ -6,12 +6,12 @@ from django.db import connection
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 
-from django_live_settings import config
-from django_live_settings.apps import check_definitions
-from django_live_settings.core import invalidate_cache
-from django_live_settings.models import Setting, SettingChange
-from django_live_settings.registry import get_definitions
-from django_live_settings.signals import setting_changed
+from django_runtime_settings import config
+from django_runtime_settings.apps import check_definitions
+from django_runtime_settings.core import invalidate_cache
+from django_runtime_settings.models import Setting, SettingChange
+from django_runtime_settings.registry import get_definitions
+from django_runtime_settings.signals import setting_changed
 
 pytestmark = pytest.mark.django_db
 
@@ -112,7 +112,7 @@ def test_cache_one_query_then_invalidated() -> None:
     assert config.LIMIAR == 0.2
 
 
-@override_settings(LIVE_SETTINGS_CACHE={"timeout": 0})
+@override_settings(RUNTIME_SETTINGS_CACHE={"timeout": 0})
 def test_cache_disabled() -> None:
     Setting.objects.create(key="LIMIAR", value=0.1)
     assert config.LIMIAR == 0.1
@@ -137,9 +137,9 @@ def test_checks_ok() -> None:
     assert check_definitions() == []
 
 
-@override_settings(LIVE_SETTINGS={"X": {"default": -1, "schema": {"type": "integer", "minimum": 0}}})
+@override_settings(RUNTIME_SETTINGS={"X": {"default": -1, "schema": {"type": "integer", "minimum": 0}}})
 def test_checks_bad_default() -> None:
-    assert [e.id for e in check_definitions()] == ["django_live_settings.E002"]
+    assert [e.id for e in check_definitions()] == ["django_runtime_settings.E002"]
 
 
 @pytest.mark.parametrize(
@@ -147,13 +147,15 @@ def test_checks_bad_default() -> None:
     [[], {"X": 1}, {"X": {"default": 1, "foo": 1}}, {"X": {"default": 1, "type": complex}}],
 )
 def test_bad_declaration(value: Any) -> None:
-    with override_settings(LIVE_SETTINGS=value):
+    with override_settings(RUNTIME_SETTINGS=value):
         with pytest.raises(ImproperlyConfigured):
             get_definitions()
-        assert [e.id for e in check_definitions()] == ["django_live_settings.E001"]
+        assert [e.id for e in check_definitions()] == ["django_runtime_settings.E001"]
 
 
-@override_settings(LIVE_SETTINGS={"X": {"default": None}, "Y": {"default": 1, "type": int, "schema": {"minimum": 0}}})
+@override_settings(
+    RUNTIME_SETTINGS={"X": {"default": None}, "Y": {"default": 1, "type": int, "schema": {"minimum": 0}}}
+)
 def test_inferred_schema() -> None:
     defs = get_definitions()
     assert defs["X"].schema is None

@@ -7,9 +7,9 @@ from django.contrib.auth.models import Permission
 from django.core.management import CommandError, call_command
 from django.test import Client, override_settings
 
-from django_live_settings import config
-from django_live_settings.core import invalidate_cache
-from django_live_settings.forms import LiveSettingsForm
+from django_runtime_settings import config
+from django_runtime_settings.core import invalidate_cache
+from django_runtime_settings.forms import RuntimeSettingsForm
 
 pytestmark = pytest.mark.django_db
 API = "/api/settings/"
@@ -74,7 +74,7 @@ def test_rest_errors(admin_client_: Client) -> None:
     assert r.status_code == 400 and r.json()["detail"]
 
 
-@override_settings(LIVE_SETTINGS_PERMISSION="tests.test_interfaces.allow_all")
+@override_settings(RUNTIME_SETTINGS_PERMISSION="tests.test_interfaces.allow_all")
 def test_rest_custom_permission(client: Client) -> None:
     r = client.put(f"{API}NOME/", json.dumps({"value": "X"}), content_type="application/json")
     assert r.status_code == 200
@@ -85,13 +85,13 @@ def test_rest_custom_permission(client: Client) -> None:
 
 
 def test_form_fields() -> None:
-    form = LiveSettingsForm()
+    form = RuntimeSettingsForm()
     assert {"PESOS__cursos", "PESOS__cidade", "LIMIAR", "ATIVO", "MODO", "NOME", "LISTA"} <= set(form.fields)
     assert form.initial["PESOS__cidade"] == 0.25
 
 
 def _form_data(**over: Any) -> dict[str, Any]:
-    form = LiveSettingsForm()
+    form = RuntimeSettingsForm()
     data: dict[str, Any] = {}
     for name, field in form.fields.items():
         value = form.initial.get(name)
@@ -105,21 +105,21 @@ def _form_data(**over: Any) -> dict[str, Any]:
 
 
 def test_form_save(django_user_model: Any) -> None:
-    form = LiveSettingsForm(_form_data(PESOS__cidade="0.5", MODO="preciso", LISTA='["z"]'))
+    form = RuntimeSettingsForm(_form_data(PESOS__cidade="0.5", MODO="preciso", LISTA='["z"]'))
     assert form.is_valid(), form.errors
     assert sorted(form.save(reason="form")) == ["LISTA", "MODO", "PESOS"]
     assert config.PESOS["cidade"] == 0.5 and config.MODO == "preciso" and config.LISTA == ["z"]
 
 
 def test_form_invalid() -> None:
-    form = LiveSettingsForm(_form_data(PESOS__cidade="-1", LISTA="[1]"))
+    form = RuntimeSettingsForm(_form_data(PESOS__cidade="-1", LISTA="[1]"))
     assert not form.is_valid()
     assert "PESOS__cursos" in form.errors or "PESOS__cidade" in form.errors
     assert "LISTA" in form.errors
 
 
 def test_admin_page(admin_client_: Client) -> None:
-    url = "/admin/django_live_settings/setting/"
+    url = "/admin/django_runtime_settings/setting/"
     r = admin_client_.get(url)
     assert r.status_code == 200 and b"PESOS" in r.content
     r = admin_client_.post(url, _form_data(LIMIAR="0.4", _reason="admin"))
@@ -132,14 +132,14 @@ def test_admin_page(admin_client_: Client) -> None:
     assert r.status_code == 302 and config.LIMIAR == 0.7
     admin_client_.post(f"{url}NAO/reset/")
     assert admin_client_.get(f"{url}LIMIAR/reset/").status_code == 403
-    assert admin_client_.get("/admin/django_live_settings/settingchange/").status_code == 200
+    assert admin_client_.get("/admin/django_runtime_settings/settingchange/").status_code == 200
 
 
 def test_admin_view_only(client: Client, django_user_model: Any) -> None:
     user = django_user_model.objects.create_user("v", password="x", is_staff=True)
     user.user_permissions.add(Permission.objects.get(codename="view_setting"))
     client.force_login(user)
-    url = "/admin/django_live_settings/setting/"
+    url = "/admin/django_runtime_settings/setting/"
     r = client.get(url)
     assert r.status_code == 200 and b'name="_reason"' not in r.content
     client.post(url, _form_data(LIMIAR="0.1"))
@@ -154,7 +154,7 @@ def test_admin_view_only(client: Client, django_user_model: Any) -> None:
 
 def run(*args: str) -> str:
     out = StringIO()
-    call_command("live_settings", *args, stdout=out)
+    call_command("runtime_settings", *args, stdout=out)
     return out.getvalue()
 
 

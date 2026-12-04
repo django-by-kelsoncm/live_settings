@@ -8,13 +8,13 @@ from django.core.exceptions import ImproperlyConfigured, ValidationError
 
 
 def check_definitions(app_configs: Any = None, **kwargs: Any) -> list[checks.CheckMessage]:
-    """Confere a declaração ``LIVE_SETTINGS`` e se cada padrão passa na própria validação."""
+    """Confere a declaração ``RUNTIME_SETTINGS`` e se cada padrão passa na própria validação."""
     from . import registry
 
     try:
         defs = registry.get_definitions()
     except (ImproperlyConfigured, ImportError) as exc:
-        return [checks.Error(str(exc), id="django_live_settings.E001")]
+        return [checks.Error(str(exc), id="django_runtime_settings.E001")]
     errors: list[checks.CheckMessage] = []
     for d in defs.values():
         try:
@@ -23,14 +23,14 @@ def check_definitions(app_configs: Any = None, **kwargs: Any) -> list[checks.Che
             errors.append(
                 checks.Error(
                     f"Padrão de {d.key!r} não passa na validação: {'; '.join(exc.messages)}",
-                    id="django_live_settings.E002",
+                    id="django_runtime_settings.E002",
                 )
             )
     return errors
 
 
-class LiveSettingsConfig(AppConfig):
-    name = "django_live_settings"
+class RuntimeSettingsConfig(AppConfig):
+    name = "django_runtime_settings"
     verbose_name = "Configurações online"
     default_auto_field = "django.db.models.BigAutoField"
 

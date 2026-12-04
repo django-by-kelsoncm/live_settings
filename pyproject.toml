@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "django-live-settings"
+name = "django-runtime-settings"
 version = "0.1.0"
 description = "Django settings editable at runtime: JSON Schema validation, change history, cache, optional admin and REST API"
 readme = "README.md"
@@ -29,9 +29,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/django-by-kelsoncm/live_settings"
-Documentation = "https://django-by-kelsoncm.github.io/live_settings/"
-Issues = "https://github.com/django-by-kelsoncm/live_settings/issues"
+Homepage = "https://github.com/django-by-kelsoncm/runtime_settings"
+Documentation = "https://django-by-kelsoncm.github.io/runtime_settings/"
+Issues = "https://github.com/django-by-kelsoncm/runtime_settings/issues"
 
 [project.optional-dependencies]
 jsonschema = ["jsonschema>=4.18"]
@@ -79,7 +79,7 @@ omit = ["*/migrations/*"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["django_live_settings*"]
+include = ["django_runtime_settings*"]
 
 [tool.setuptools.package-data]
-django_live_settings = ["py.typed", "templates/**/*"]
+django_runtime_settings = ["py.typed", "templates/**/*"]

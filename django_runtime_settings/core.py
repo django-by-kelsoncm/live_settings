@@ -61,8 +61,8 @@ def invalidate_cache() -> None:
     _cache().delete(_cache_key())
 
 
-class LiveConfig:
-    """Acesso às configurações declaradas em ``LIVE_SETTINGS``. Precedência: banco > env > padrão."""
+class RuntimeConfig:
+    """Acesso às configurações declaradas em ``RUNTIME_SETTINGS``. Precedência: banco > env > padrão."""
 
     def resolve(self, key: str) -> ResolvedSetting:
         definition = registry.get_definition(key)
@@ -165,8 +165,8 @@ class LiveConfig:
         invalidate_cache()
         transaction.on_commit(invalidate_cache)
         transaction.on_commit(
-            lambda: setting_changed.send(sender=LiveConfig, key=key, old_value=old, new_value=new, user=user)
+            lambda: setting_changed.send(sender=RuntimeConfig, key=key, old_value=old, new_value=new, user=user)
         )
 
 
-config = LiveConfig()
+config = RuntimeConfig()

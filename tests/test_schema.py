@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from django.core.exceptions import ValidationError
 
-from django_live_settings.schema import validate_schema
+from django_runtime_settings.schema import validate_schema
 
 OK: list[tuple[Any, dict[str, Any]]] = [
     (1, {"type": "integer"}),

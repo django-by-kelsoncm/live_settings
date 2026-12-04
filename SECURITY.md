@@ -8,11 +8,11 @@
 
 ## Reporting a Vulnerability
 
-We take security seriously. If you discover a security vulnerability in `django-live-settings`, please report it responsibly.
+We take security seriously. If you discover a security vulnerability in `django-runtime-settings`, please report it responsibly.
 
 ### How to Report
 
-**Preferred method:** Use [GitHub Private Security Disclosure](https://github.com/django-by-kelsoncm/live_settings/security/advisories/new) to report the vulnerability privately.
+**Preferred method:** Use [GitHub Private Security Disclosure](https://github.com/django-by-kelsoncm/runtime_settings/security/advisories/new) to report the vulnerability privately.
 
 **Alternative:** Send an email describing the vulnerability. Include "SECURITY" in the subject line.
 
@@ -39,4 +39,4 @@ Please include the following in your report:
 - We will publicly disclose the vulnerability after a fix is available
 - We credit reporters in the changelog unless you prefer to remain anonymous
 
-Thank you for helping keep `django-live-settings` and its users safe.
+Thank you for helping keep `django-runtime-settings` and its users safe.

@@ -10,7 +10,7 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 
 from .core import config
-from .forms import LiveSettingsForm
+from .forms import RuntimeSettingsForm
 from .models import Setting, SettingChange
 
 
@@ -42,7 +42,7 @@ class SettingAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
             raise PermissionDenied
         can_change = self.has_change_permission(request)
         if request.method == "POST" and can_change:
-            form = LiveSettingsForm(request.POST)
+            form = RuntimeSettingsForm(request.POST)
             if form.is_valid():
                 changed = form.save(user=request.user, reason=request.POST.get("_reason", ""))
                 if changed:
@@ -51,7 +51,7 @@ class SettingAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
                     messages.info(request, "Nenhuma alteração.")
                 return HttpResponseRedirect(request.path)
         else:
-            form = LiveSettingsForm()
+            form = RuntimeSettingsForm()
         groups: dict[str, list[dict[str, Any]]] = {}
         for item, names in form.layout:
             groups.setdefault(item.definition.group or "", []).append(
@@ -64,9 +64,9 @@ class SettingAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
             "form": form,
             "groups": groups,
             "can_change": can_change,
-            "history_url": reverse("admin:django_live_settings_settingchange_changelist"),
+            "history_url": reverse("admin:django_runtime_settings_settingchange_changelist"),
         }
-        return TemplateResponse(request, "admin/django_live_settings/settings.html", context)
+        return TemplateResponse(request, "admin/django_runtime_settings/settings.html", context)
 
     def reset_view(self, request: HttpRequest, key: str) -> HttpResponse:
         if request.method != "POST" or not self.has_change_permission(request):
@@ -79,7 +79,7 @@ class SettingAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
             messages.error(request, f"Configuração não declarada: {key}")
         else:
             messages.success(request, f"{key} restaurada.")
-        return HttpResponseRedirect(reverse("admin:django_live_settings_setting_changelist"))
+        return HttpResponseRedirect(reverse("admin:django_runtime_settings_setting_changelist"))
 
 
 @admin.register(SettingChange)

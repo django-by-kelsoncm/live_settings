@@ -7,11 +7,11 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
-from django_live_settings.core import config
+from django_runtime_settings.core import config
 
 
 class Command(BaseCommand):
-    help = "Lista, lê, altera e restaura configurações online (LIVE_SETTINGS)."
+    help = "Lista, lê, altera e restaura configurações online (RUNTIME_SETTINGS)."
 
     def add_arguments(self, parser: CommandParser) -> None:
         sub = parser.add_subparsers(dest="action", required=True)

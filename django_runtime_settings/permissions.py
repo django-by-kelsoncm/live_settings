@@ -1,4 +1,4 @@
-"""Permissão plugável das views REST (``LIVE_SETTINGS_PERMISSION``)."""
+"""Permissão plugável das views REST (``RUNTIME_SETTINGS_PERMISSION``)."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ def default_permission(request: HttpRequest, action: str) -> bool:
     user: Any = getattr(request, "user", None)
     if user is None or not user.is_authenticated or not user.is_staff:
         return False
-    perm = "django_live_settings.view_setting" if action == "view" else "django_live_settings.change_setting"
+    perm = "django_runtime_settings.view_setting" if action == "view" else "django_runtime_settings.change_setting"
     return bool(user.has_perm(perm))
 
 
 def get_permission() -> PermissionFunc:
-    value = getattr(settings, "LIVE_SETTINGS_PERMISSION", None)
+    value = getattr(settings, "RUNTIME_SETTINGS_PERMISSION", None)
     if value is None:
         return default_permission
     func: PermissionFunc = import_string(value) if isinstance(value, str) else value
